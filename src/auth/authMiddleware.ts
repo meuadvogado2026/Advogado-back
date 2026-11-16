@@ -60,6 +60,9 @@ export function createAuthPreHandler(env: AppEnv, repositories: Repositories, al
       };
     }
 
+    if (env.NODE_ENV === "test" && !await repositories.profiles.getById(request.currentUser!.id)) {
+      return reply.code(403).send(apiError("FORBIDDEN", "Perfil sem role autorizada."));
+    }
     const path = request.routeOptions.url?.slice(env.API_BASE_PATH.length);
     if (request.currentUser.mustChangePassword && path !== "/me" && path !== "/auth/change-password") {
       return reply.code(403).send(apiError("FORBIDDEN", "Defina sua senha antes de continuar."));

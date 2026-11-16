@@ -8,6 +8,17 @@ const seedsDir = "src/db/seeds";
 // Padroes obrigatorios por migration. Migrations sem entrada aqui caem no
 // fallback generico (apenas exige conteudo SQL nao vazio).
 const requiredByMigration: Record<string, RegExp[]> = {
+  "0018_recoverable_account_deletion.sql": [
+    /references public\.profiles\(id\) on delete set null/i,
+    /account_deletion_verified_completion/i,
+    /profile_media_assets enable row level security/i,
+    /claim_account_deletion/i,
+    /freeze_account_deletion/i,
+    /complete_account_deletion/i,
+    /pg_advisory_xact_lock/i,
+    /from public, anon, authenticated/i,
+    /to service_role/i
+  ],
   "0017_match_events_no_client_location.sql": [
     /alter column client_location drop not null/i,
     /check\s*\(client_location is null and accuracy_m is null and distance_km is null\) not valid/i

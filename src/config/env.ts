@@ -22,6 +22,7 @@ const envSchema = z.object({
     .string()
     .default("http://localhost:5173,http://localhost:8081,https://advogado20admin.vercel.app"),
   EMAIL_PROVEDOR: z.enum(["resend", "disabled"]).default("disabled"),
+  ACCOUNT_DELETION_ENABLED: z.enum(["true", "false"]).default("false"),
   AUTH_IP_SOURCE: z.enum(["socket", "digitalocean"]).default("socket"),
   RESEND_API_KEY: z.string().optional(),
   AUTH_EMAIL_FROM: z.string().refine(value => /^Advogado 2\.0 <suporte@advogado20\.com\.br>$/.test(value), "Remetente nao autorizado").default("Advogado 2.0 <suporte@advogado20.com.br>"),

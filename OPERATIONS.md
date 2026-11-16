@@ -113,3 +113,8 @@ API PR9/5129316 publicada; admin PR6/05a9d6f publicado com headers de autenticac
 Correcao do template: assunto com referencia aleatoria nao secreta, horario de Brasilia e aviso de usar a solicitacao mais recente antes do botao. A referencia e apenas identificador de tentativa/idempotencia, nunca credencial ou token de Auth. Retry do mesmo envio mantem mesmo assunto/payload/chave; reenvio autorizado cria nova referencia. TEST-242 em passwordRecovery.test.ts cobre distincao; Harness deve passar antes de publicar. scripts/auth024-production-proof-smoke.ts e opt-in, usa somente conta descartavel autorizada, API real e cleanup; nao envia email nem homologa recebimento sozinho.
 
 Tentativa de cadastro advogado com CEP70040900 foi recusada422 porque CEPnaoexiste no provider; diagnostico de IDs passou e CEP01001000 respondeu200. Corrigir somente fixture de QA, sem alterar validacao/geocoding. Android/APK continuam bloqueados ate sucesso real de email/convite.
+
+
+## SPEC-026 - exclusao recuperavel local
+
+Consultar ACCOUNT_DELETION.md para migration0018, flagdesligada, novoexecutor request-id, limites de manifesto/ownership, rollout/rollback e provas de staging pendentes. Nao executar o script antigo porprofile-id nem marcar completed manualmente. Nenhuma migration/deploy/exclusao real realizada neste ciclo.
