@@ -94,14 +94,14 @@ export async function registerAdminOperationRoutes(app: FastifyInstance, env: Ap
     const page = parsePagination(request.query);
     if (!page) {
       return {
-        users: await repositories.profiles.listAdminUsers(),
+        users: await repositories.profiles.listAdminUsers({ excludeLawyers: true }),
         page: 1,
         pageSize: 100,
         persistence: repositories.mode
       };
     }
 
-    const result = await repositories.profiles.listAdminUsersPage(page);
+    const result = await repositories.profiles.listAdminUsersPage({ ...page, excludeLawyers: true });
     return {
       users: result.items,
       pagination: paginationMeta(page, result.total),

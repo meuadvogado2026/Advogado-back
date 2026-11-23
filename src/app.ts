@@ -1,7 +1,7 @@
 import { registerAdminDashboardRoutes } from "./modules/adminDashboard/routes.js";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
-import Fastify from "fastify";
+import Fastify, { LogController, type FastifyRequest } from "fastify";
 import { loadEnv, resolveCorsOrigins } from "./config/env.js";
 import { registerAdminLawyerRoutes } from "./modules/adminLawyers/routes.js";
 import { registerAdminOperationRoutes } from "./modules/adminOperations/routes.js";
@@ -44,13 +44,38 @@ const productionLogger = {
   }
 };
 
+function requestLogFields(request: FastifyRequest) {
+  return { method: request.method, url: request.routeOptions.url ?? "[unmatched]" };
+}
+
 export async function buildApp(repositoriesOverride?: Repositories) {
   const env = loadEnv();
   const repositories = repositoriesOverride ?? createRepositories(env);
+  const isProduction = env.NODE_ENV === "production";
   const app = Fastify({
     bodyLimit: 4_000_000,
-    logger: env.NODE_ENV === "production" ? productionLogger : false
+    logger: isProduction ? productionLogger : false,
+    // Fastify's default 404 and error log messages may contain raw request data.
+    logController: isProduction ? new LogController({ disableRequestLogging: true }) : undefined
   });
+
+  if (isProduction) {
+    app.addHook("onRequest", async request => {
+      request.log.info({ req: requestLogFields(request) }, "incoming request");
+    });
+    app.addHook("onResponse", async (request, reply) => {
+      const fields = {
+        req: requestLogFields(request),
+        res: { statusCode: reply.statusCode },
+        responseTime: reply.elapsedTime
+      };
+      if (reply.statusCode >= 500) {
+        request.log.error(fields, "request failed");
+      } else {
+        request.log.info(fields, "request completed");
+      }
+    });
+  }
 
   await app.register(cors, {
     origin: resolveCorsOrigins(env.CORS_ORIGINS)

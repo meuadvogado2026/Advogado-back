@@ -1,5 +1,11 @@
 # Atualizacao 2026-11-14 - Privacidade no App Platform
 
+## SPEC-027 — candidato integrado validado — 2026-11-16
+
+Candidato isolado em `.codex/worktrees/rc-20261116/{back,admin,mobile}`, branches locais release/rc-20261116. Integra SPEC-025, SPEC-026 e banner aprovado nas partes aplicáveis; preserva Auth/fonte mobile vc9 e todos os checkouts anteriores. Harness backend200/admin46/mobile40 passou, com tipos/builds locais aplicáveis/smokes. Staging Supabase real:15 verificações API/Auth/Storage/admin +4 mídia/concorrência; filtro de Usuários e paginação comprovados. UI real confirmou exclusão; cleanup final Auth0/perfis0/objetos0/pedidos pendentes0;169 arquivos de fonte conferidos. Evidências `harness-results/rc-20261116/REPORT.md` e CLI_AUDIT.md.
+
+Integração/staging demonstrados; estado global de release QUESTIONAR pelos gates Android/AAB/Play, URL canônica, produção/schema/segurança/retenção/histórico. Sem publicação em produção, push, envio de email ou build pago/EAS. Admin dist é de teste em loopback. Os registros anteriores abaixo são históricos e não descrevem o candidato consolidado atual.
+
 API minimiza novos match_events: sem coordenada, precisao ou distancia. Aplicar migration 0017 antes deste deploy. CHECK NOT VALID preserva linhas historicas; saneamento legado e agendamento sao gates separados. Validar login, match, perfil e prayer-requests apos deploy.
 
 # Backend Status - Advogado 2.0

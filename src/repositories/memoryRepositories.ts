@@ -1,5 +1,7 @@
 import type { AdminBenefitCreate, AdminBenefitPatch, CityCreate, CityPatch, LawyerCreate, LawyerPatch, StateCreate, StatePatch } from "../contracts/api.js";
 import { legalAreas } from "../modules/areas/legalAreas.js";
+import { MemoryAccountDeletionStore } from "../modules/privacy/memoryAccountDeletion.js";
+import { AccountDeletionError, deletionMediaFromUrl } from "../modules/privacy/accountDeletion.js";
 import type {
   AuditLogRepository,
   BenefitRecord,
@@ -219,15 +221,16 @@ class MemoryProfileRepository implements ProfileRepository {
     return profiles.get(id) ?? null;
   }
 
-  async listAdminUsers() {
+  async listAdminUsers(input: { excludeLawyers?: boolean } = {}) {
     return Array.from(profiles.values())
+      .filter(profile => !input.excludeLawyers || profile.role !== "lawyer")
       .map(toAdminUser)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
-  async listAdminUsersPage(input: PageInput) {
+  async listAdminUsersPage(input: PageInput & { excludeLawyers?: boolean }) {
     const search = normalizeSearch(input.search ?? "");
-    const users = (await this.listAdminUsers()).filter((user) => {
+    const users = (await this.listAdminUsers(input)).filter((user) => {
       if (!search) return true;
       return [user.name, user.email, user.phone, user.role]
         .filter(Boolean)
@@ -1115,6 +1118,30 @@ export function createMemoryRepositories(): Repositories {
   const benefitRepository = new MemoryBenefitRepository();
   const lawyerEventRepository = new MemoryLawyerEventRepository();
   return {
+    accountDeletion: new MemoryAccountDeletionStore({
+      async capture(profileId) {
+        const profile = profiles.get(profileId);
+        if (!profile) throw new AccountDeletionError("RETRY_REQUIRED");
+        const storageOrigin = "https://storage.example.test";
+        const media = [profile.avatarUrl, profile.coverUrl].filter((url): url is string => Boolean(url))
+          .map(url => deletionMediaFromUrl(url, storageOrigin)).filter((object): object is NonNullable<typeof object> => Boolean(object));
+        return { profileId, storageOrigin, media, lawyerIds: [...Array.from(lawyers.values()).filter(l => l.profileId === profileId).map(l => l.id), ...matchFixtures.filter(l => l.profileId === profileId).map(l => l.id)] };
+      },
+      async block(profileId) { const profile = profiles.get(profileId); if (profile) profile.blockedAt = new Date().toISOString(); },
+      async removeRelated(manifest) {
+        for (let index = prayerRequests.length - 1; index >= 0; index--) if (prayerRequests[index]?.clientProfileId === manifest.profileId) prayerRequests.splice(index, 1);
+        for (let index = lawyerEvents.length - 1; index >= 0; index--) {
+          const event = lawyerEvents[index]!;
+          if (event.actorProfileId === manifest.profileId || manifest.lawyerIds.includes(event.lawyerProfileId) || event.dedupeKey?.includes(manifest.profileId)) lawyerEvents.splice(index, 1);
+        }
+      },
+      async removeDomain(profileId) {
+        profiles.delete(profileId);
+        for (const [id, lawyer] of lawyers) if (lawyer.profileId === profileId) lawyers.delete(id);
+        for (let index = matchFixtures.length - 1; index >= 0; index--) if (matchFixtures[index]?.profileId === profileId) matchFixtures.splice(index, 1);
+      },
+      async domainExists(profileId) { return profiles.has(profileId); }
+    }),
     profiles: profileRepository,
     legalSpecialties: new MemoryLegalSpecialtyRepository(),
     geographies: new MemoryGeographyRepository(),
