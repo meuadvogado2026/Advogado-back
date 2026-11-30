@@ -147,8 +147,8 @@ export type LawyerOfficeLocation = {
 
 export interface ProfileRepository {
   getById(id: string): Promise<Profile | null>;
-  listAdminUsers(): Promise<AdminUserRecord[]>;
-  listAdminUsersPage(input: PageInput): Promise<PageResult<AdminUserRecord>>;
+  listAdminUsers(input?: { excludeLawyers?: boolean }): Promise<AdminUserRecord[]>;
+  listAdminUsersPage(input: PageInput & { excludeLawyers?: boolean }): Promise<PageResult<AdminUserRecord>>;
   createClientProfile(input: { id: string; name: string; email: string }): Promise<Profile>;
   createLawyerProfile(
     input: Pick<LawyerCreate, "name" | "email" | "whatsapp" | "avatarUrl" | "coverUrl">,
@@ -402,6 +402,7 @@ export interface AdminDashboardRepository {
 }
 
 export type Repositories = {
+  accountDeletion?: import("../modules/privacy/accountDeletion.js").AccountDeletionStore;
   adminDashboard: AdminDashboardRepository;
   profiles: ProfileRepository;
   legalSpecialties: LegalSpecialtyRepository;

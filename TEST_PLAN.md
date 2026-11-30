@@ -127,3 +127,7 @@ SPEC-024 TASK-245: CI quality.yml executa npmci/Harness/audit-high em Node22/Lin
 - tests/authEmailBanner.test.ts verifica hash exato da arte aprovada, dimensões PNG, peso, anexo único, CID correspondente, alt e fallback textual/CTA fora da imagem.
 - tests/passwordRecovery.test.ts verifica payload e chave idênticos no retry; testes de segurança de convite preservados.
 - Harness Node22 e smoke do dist com provedor interceptado; capturas Chromium600/360 e imagens bloqueadas em harness-results/email-banner/ na raiz geral. Sem envio real. Conferir Gmail/Outlook após publicação autorizada.
+
+## SPEC-026 - provas locais
+
+accountDeletion.test.ts e accountDeletionRoutes.test.ts cobrem falhas/retry, leases, dados associados, permissao, flag e confirmacao. PostgreSQL local/SDK transport simulado, HTTP e browser com API interceptada em harness-results/spec026-recoverable-deletion na raiz. Executar ainda staging real/Auth/Storage/CDN e concorrencia com conexoes independentes antes da ativacao.

@@ -1,4 +1,5 @@
 import { createSupabaseDashboardRepository } from "./adminDashboardSnapshot.js";
+import { SupabaseAccountDeletionStore } from "../modules/privacy/supabaseAccountDeletion.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AdminBenefitCreate, AdminBenefitPatch, CityCreate, CityPatch, LawyerCreate, LawyerPatch, StateCreate, StatePatch } from "../contracts/api.js";
 import type {
@@ -134,11 +135,13 @@ class SupabaseProfileRepository implements ProfileRepository {
     return mapProfile(data as ProfileRow);
   }
 
-  async listAdminUsers(): Promise<AdminUserRecord[]> {
-    const { data: profilesData, error: profilesError } = await this.supabase
+  async listAdminUsers(input: { excludeLawyers?: boolean } = {}): Promise<AdminUserRecord[]> {
+    let query = this.supabase
       .from("profiles")
       .select(PROFILE_COLUMNS)
       .order("created_at", { ascending: false });
+    if (input.excludeLawyers) query = query.neq("role", "lawyer");
+    const { data: profilesData, error: profilesError } = await query;
     assertSupabaseOk(profilesError, "profiles.listAdminUsers");
 
     const { data: lawyersData, error: lawyersError } = await this.supabase
@@ -152,13 +155,14 @@ class SupabaseProfileRepository implements ProfileRepository {
     );
   }
 
-  async listAdminUsersPage(input: PageInput): Promise<PageResult<AdminUserRecord>> {
+  async listAdminUsersPage(input: PageInput & { excludeLawyers?: boolean }): Promise<PageResult<AdminUserRecord>> {
     const { from, to } = pageRange(input);
     const pattern = searchPattern(input.search);
     let query = this.supabase
       .from("profiles")
       .select(PROFILE_COLUMNS, { count: "exact" })
       .order("created_at", { ascending: false });
+    if (input.excludeLawyers) query = query.neq("role", "lawyer");
     if (pattern) {
       const role = input.search?.trim().toLowerCase();
       const roleFilter = role === "admin" || role === "client" || role === "lawyer" ? `,role.eq.${role}` : "";
@@ -1563,6 +1567,7 @@ export function createSupabaseRepositories(supabase: SupabaseClient): Repositori
   const benefits = new SupabaseBenefitRepository(supabase);
   const lawyerEvents = new SupabaseLawyerEventRepository(supabase);
   return {
+    accountDeletion: new SupabaseAccountDeletionStore(supabase),
     profiles,
     legalSpecialties: new SupabaseLegalSpecialtyRepository(supabase),
     geographies: new SupabaseGeographyRepository(supabase),

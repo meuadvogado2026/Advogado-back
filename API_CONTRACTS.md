@@ -445,3 +445,12 @@ O painel admin deve validar sessao/role por contrato backend seguro, preferencia
 `GET /v1/me`, retornando no maximo `id`, `email` e `role`. Rotas admin operacionais
 continuam exigindo Bearer token com role `admin`. Nenhuma service role, token completo,
 senha ou payload sensivel deve ser exposto ao admin, logs, docs ou harness.
+
+
+## SPEC-026 — exclusao verificavel (candidato local)
+
+POST /v1/account-deletion-requests preserva contrato mobile e idempotencia; suporta corpoJSON{} e tamanhozero explicito do preview atual. GET /v1/admin/account-deletion-requests acrescenta verifiedAt/needsRetry/needsMediaReview; profileId pode sernull no recibo e dados do titular sao limpos ao concluir. Manifesto/lease nao saem daAPI. PATCH completed manual retorna409; PATCH in_review mantido. POST /v1/admin/account-deletion-requests/:id/execute exigeadmin, confirmacao DELETE_ACCOUNT_AND_DATA e flagoperacional. Somente retorna completed com verificacao de pos-condicoes. Guia completo: ACCOUNT_DELETION.md. Nao publicado/aplicado neste ciclo.
+
+
+## Candidato integrado / SPEC-025 — 2026-11-16
+GET /v1/admin/users (legado e paginado) exclui role lawyer no servidor antes da busca, count e range. Não há parâmetro público para desligar o filtro. Admins e clientes, inclusive bloqueados, continuam listados; GET /v1/admin/lawyers e operações internas de bloqueio permanecem disponíveis com autorização administrativa.

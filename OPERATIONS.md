@@ -117,3 +117,7 @@ Tentativa de cadastro advogado com CEP70040900 foi recusada422 porque CEPnaoexis
 ## Assets dos e-mails Auth — 2026-11-15
 
 Distribuir assets/email/ junto de dist/. O compacto aprovado é lido relativamente ao módulo em src e dist e enviado em attachments com content_id, referenciado pelo HTML cid:. Não requer nova variável, hospedagem pública ou migração. O PNG principal fica disponível para futuras comunicações e não é anexado aos e-mailsAuth atuais. Alt e plaintext preservam identificação quando imagens não aparecem. Rollback: reverter integração. Antes de publicar, conferir assets presentes no artefato; recebimento real e renderização em Gmail/Outlook continuam validações externas separadas.
+
+## SPEC-026 - exclusao recuperavel local
+
+Consultar ACCOUNT_DELETION.md para migration0018, flagdesligada, novoexecutor request-id, limites de manifesto/ownership, rollout/rollback e provas de staging pendentes. Nao executar o script antigo porprofile-id nem marcar completed manualmente. Nenhuma migration/deploy/exclusao real realizada neste ciclo.

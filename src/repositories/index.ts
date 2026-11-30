@@ -2,6 +2,7 @@ import type { AppEnv } from "../config/env.js";
 import { createSupabaseAdminClient } from "../lib/supabase.js";
 import { createMemoryRepositories } from "./memoryRepositories.js";
 import { createSupabaseRepositories } from "./supabaseRepositories.js";
+import { SupabaseAccountDeletionStore } from "../modules/privacy/supabaseAccountDeletion.js";
 import type { Repositories } from "./types.js";
 
 export function createRepositories(env: AppEnv): Repositories {
@@ -17,5 +18,7 @@ export function createRepositories(env: AppEnv): Repositories {
     return createMemoryRepositories();
   }
 
-  return createSupabaseRepositories(supabase);
+  const repositories = createSupabaseRepositories(supabase);
+  repositories.accountDeletion = new SupabaseAccountDeletionStore(createSupabaseAdminClient(env, 20_000)!);
+  return repositories;
 }
