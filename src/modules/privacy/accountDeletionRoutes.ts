@@ -64,9 +64,10 @@ export async function registerAccountDeletionRoutes(app: FastifyInstance, env: A
     const id = z.uuid().safeParse((request.params as { id: string }).id);
     const body = z.object({ confirmation: z.literal("DELETE_ACCOUNT_AND_DATA") }).strict().safeParse(request.body);
     if (!id.success || !body.success) return reply.code(422).send(apiError("VALIDATION_ERROR", "Confirme explicitamente a exclusão da conta e dos dados."));
-    if (env.ACCOUNT_DELETION_ENABLED !== "true" || !store) {
-      return reply.code(503).send(apiError("UPSTREAM_ERROR", "A execução de exclusão aguarda a configuração e validação operacional. O pedido continua registrado."));
+    if (env.ACCOUNT_DELETION_ENABLED !== "true") {
+      return reply.code(409).send(apiError("CONFLICT", "A execução de exclusões está desativada. O pedido não foi alterado."));
     }
+    if (!store) return failure(reply, new AccountDeletionError("RETRY_REQUIRED"));
     try { return { request: await executeAccountDeletion(store, id.data, request.currentUser!.id) }; }
     catch (error) { return failure(reply, error); }
   });
