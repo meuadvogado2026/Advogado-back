@@ -55,7 +55,11 @@ describe("account deletion execution boundary", () => {
     const { app, id } = await fixture();
     try {
       expect((await app.inject({ method: "POST", url: `/v1/admin/account-deletion-requests/${id}/execute`, headers: ADMIN, payload: {} })).statusCode).toBe(422);
-      expect((await app.inject({ method: "POST", url: `/v1/admin/account-deletion-requests/${id}/execute`, headers: ADMIN, payload: { confirmation: "DELETE_ACCOUNT_AND_DATA" } })).statusCode).toBe(503);
+      const disabled = await app.inject({ method: "POST", url: `/v1/admin/account-deletion-requests/${id}/execute`, headers: ADMIN, payload: { confirmation: "DELETE_ACCOUNT_AND_DATA" } });
+      expect(disabled.statusCode).toBe(409);
+      expect(disabled.json()).toMatchObject({
+        error: { code: "CONFLICT", message: "A execução de exclusões está desativada. O pedido não foi alterado." }
+      });
       const list = await app.inject({ method: "GET", url: "/v1/admin/account-deletion-requests", headers: ADMIN });
       expect(list.json().requests[0].status).toBe("requested");
     } finally { await app.close(); }

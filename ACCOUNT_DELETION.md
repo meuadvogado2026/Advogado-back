@@ -14,7 +14,7 @@ Estado: **IMPLEMENTADA E DEMONSTRADA LOCALMENTE / QUESTIONAR VALIDAÇÃO HOSPEDA
 - `POST /v1/account-deletion-requests`: titular autenticado registra pedido idempotente; prazo operacional existente de15dias preservado. Aceita `{}` e pedidos sem corpo; compatibilidade restrita com JSON de tamanho explicitamente zero do APKvc9. JSON malformado continua recusado. O mobile candidato envia `{}`.
 - `GET /v1/admin/account-deletion-requests`: somenteadmin; retorna pendências e recibos, sem manifesto/lease/path de arquivos. `verifiedAt`, `needsRetry` e `needsMediaReview` são sinais operacionais. Status legado completed sem verificação aparece como in_review.
 - `PATCH /v1/admin/account-deletion-requests/:id`: permite somente in_review. `completed` manual retorna409.
-- `POST /v1/admin/account-deletion-requests/:id/execute`: somenteadmin, exige `{ "confirmation": "DELETE_ACCOUNT_AND_DATA" }` e flag habilitada. Operador não executa o próprio pedido. Mídia compartilhada/ambígua ou worker ativo409; falha operacional503 com pedido preservado. A conclusão retorna completed+verifiedAt apenas após as pós-condições.
+- `POST /v1/admin/account-deletion-requests/:id/execute` exige administrador e `{ "confirmation": "DELETE_ACCOUNT_AND_DATA" }`. Com a flag desativada, retorna HTTP 409 e uma mensagem de que o pedido não foi alterado. O operador não pode executar o próprio pedido. Mídia compartilhada ou ambígua e execução concorrente também retornam 409. Falha operacional retorna 503 e preserva o pedido. A conclusão retorna `completed` e `verifiedAt` após verificar as pós-condições.
 
 ## O que a execução faz
 
