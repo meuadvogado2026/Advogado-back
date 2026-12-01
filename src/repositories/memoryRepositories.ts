@@ -1044,6 +1044,13 @@ class MemoryPartnerLogoRepository implements PartnerLogoRepository {
     return partner;
   }
 
+  async delete(id: string): Promise<boolean> {
+    const index = partnerLogos.findIndex((partner) => partner.id === id);
+    if (index === -1) return false;
+    partnerLogos.splice(index, 1);
+    return true;
+  }
+
   async uploadLogo(input: Parameters<PartnerLogoRepository["uploadLogo"]>[0]): Promise<StoredAdminImage> {
     const extensionByMime = {
       "image/jpeg": "jpg",

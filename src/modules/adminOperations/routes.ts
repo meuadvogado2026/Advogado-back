@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { createAuthPreHandler } from "../../auth/authMiddleware.js";
 import type { AppEnv } from "../../config/env.js";
 import {
@@ -220,6 +221,25 @@ export async function registerAdminOperationRoutes(app: FastifyInstance, env: Ap
     });
 
     return reply.code(201).send({ partner, persistence: repositories.mode });
+  });
+
+  app.delete("/admin/partner-logos/:id", { preHandler: requireAdmin }, async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!z.uuid().safeParse(id).success) {
+      return reply.code(422).send(apiError("VALIDATION_ERROR", "Identificador de parceiro inválido."));
+    }
+
+    if (await repositories.partnerLogos.delete(id)) {
+      await repositories.auditLogs.record({
+        actorProfileId: request.currentUser?.id,
+        action: "admin.partner_logos.delete",
+        entityType: "partner_logo",
+        entityId: id,
+        metadata: { persistence: repositories.mode }
+      });
+    }
+
+    return reply.code(204).send();
   });
 
   app.get("/admin/benefits", { preHandler: requireAdmin }, async (request) => {

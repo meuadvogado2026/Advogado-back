@@ -1429,6 +1429,12 @@ class SupabasePartnerLogoRepository implements PartnerLogoRepository {
     return this.mapRow(data as Parameters<SupabasePartnerLogoRepository["mapRow"]>[0]);
   }
 
+  async delete(id: string): Promise<boolean> {
+    const { error, count } = await this.supabase.from("partner_logos").delete({ count: "exact" }).eq("id", id);
+    assertSupabaseOk(error, "partner_logos.delete");
+    return Boolean(count);
+  }
+
   async uploadLogo(input: Parameters<PartnerLogoRepository["uploadLogo"]>[0]): Promise<StoredAdminImage> {
     const extensionByMime = {
       "image/jpeg": "jpg",

@@ -1471,6 +1471,38 @@ describe("foundation API", () => {
     expect(publicList.json().partners[0]).toMatchObject({ name: "Parceiro Teste", logoUrl: upload.json().image.url });
   });
 
+  it("lets only admins remove a partner logo from both lists without affecting another partner", async () => {
+    const app = await buildApp();
+    try {
+      const list = "/v1/admin/partner-logos";
+      const logoUrl = "https://storage.example.test/shared-partner.png";
+      const create = async (name: string) => {
+        const response = await app.inject({ method: "POST", url: list, headers: ADMIN, payload: { name, logoUrl, active: true } });
+        expect(response.statusCode).toBe(201);
+        return response.json().partner.id as string;
+      };
+      const target = await create("Exclusão teste");
+      const neighbor = await create("Logo compartilhada");
+      const url = `${list}/${target}`;
+      expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(401);
+      expect((await app.inject({ method: "DELETE", url, headers: CLIENT })).statusCode).toBe(403);
+      expect((await app.inject({ method: "DELETE", url: `${list}/invalid`, headers: ADMIN })).statusCode).toBe(422);
+      const before = await app.inject({ method: "GET", url: "/v1/partner-logos" });
+      expect(before.json().partners.map((item: { id: string }) => item.id)).toContain(target);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        expect((await app.inject({ method: "DELETE", url, headers: ADMIN })).statusCode).toBe(204);
+      }
+      for (const path of [list, "/v1/partner-logos"]) {
+        const response = await app.inject({ method: "GET", url: path, headers: ADMIN });
+        const ids = response.json().partners.map((item: { id: string }) => item.id);
+        expect(ids).not.toContain(target);
+        expect(ids).toContain(neighbor);
+      }
+    } finally {
+      await app.close();
+    }
+  });
+
   it("paginates admin partner logos when page query is provided", async () => {
     const app = await buildApp();
     await app.inject({
