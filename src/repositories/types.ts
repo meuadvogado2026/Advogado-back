@@ -307,6 +307,7 @@ export interface PartnerLogoRepository {
   listAdminPage(input: PageInput): Promise<PageResult<PartnerLogoRecord>>;
   listPublic(): Promise<PartnerLogoRecord[]>;
   create(input: AdminPartnerLogoCreate): Promise<PartnerLogoRecord>;
+  delete(id: string): Promise<boolean>;
   uploadLogo(input: AdminImageUpload): Promise<StoredAdminImage>;
 }
 
